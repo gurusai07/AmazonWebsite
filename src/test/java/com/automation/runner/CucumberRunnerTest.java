@@ -8,7 +8,7 @@ import org.junit.runner.RunWith;
 @CucumberOptions(
     features = "src/test/resources/features",
     glue = {"com.automation.stepdef"},
-    tags = "@amazon",
+    tags = "@guru_branch",
     plugin = {
         "pretty",
         "html:target/cucumber-reports/report.html",
@@ -17,6 +17,11 @@ import org.junit.runner.RunWith;
     monochrome = true,
     dryRun = false
 )
-public class CucumberRunner {
+public class CucumberRunnerTest {
     // This class will run Cucumber tests
+    
+    @org.junit.Test
+    public void runCucumberFeatures() {
+        // Cucumber framework will run features automatically
+    }
 }

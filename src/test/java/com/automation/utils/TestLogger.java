@@ -30,15 +30,23 @@ public class TestLogger {
         return LocalDateTime.now().format(formatter);
     }
 
+    private static String repeatString(String str, int count) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            sb.append(str);
+        }
+        return sb.toString();
+    }
+
     public static void printTestSeparator(String testName) {
-        System.out.println("\n" + "=".repeat(60));
+        System.out.println("\n" + repeatString("=", 60));
         System.out.println("TEST: " + testName);
-        System.out.println("=".repeat(60) + "\n");
+        System.out.println(repeatString("=", 60) + "\n");
     }
 
     public static void printResultsHeader() {
-        System.out.println("\n" + "=".repeat(60));
+        System.out.println("\n" + repeatString("=", 60));
         System.out.println("TEST RESULTS");
-        System.out.println("=".repeat(60) + "\n");
+        System.out.println(repeatString("=", 60) + "\n");
     }
 }
