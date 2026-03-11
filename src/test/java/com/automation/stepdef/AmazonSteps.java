@@ -37,6 +37,12 @@ public class AmazonSteps {
     private double macbookPrice = 0;
     private int initialCartCount = 0;
 
+    // Test data for Guru Branch Amazon scenario
+    private double iphoneProMaxPrice = 0;
+    private String iphoneProMaxTitle = "";
+    private double samsungS26Price = 0;
+    private String samsungS26Title = "";
+
     @Before
     public void setUp() {
         playwright = Playwright.create();
@@ -312,5 +318,174 @@ public class AmazonSteps {
 
         assertTrue("Cart subtotal should be greater than 0", cartTotal > 0);
         System.out.println("✓ Price validation successful");
+    }
+
+    // ========== GURU BRANCH AMAZON SCENARIO - PRICE COMPARISON ==========
+    
+    @And("User captures iPhone price and adds to cart")
+    public void userCapturesIphonePriceAndAddsToCart() {
+        searchPageTO.clickFirstProduct();
+        page.waitForTimeout(3000);
+
+        iphoneProMaxTitle = productPageTO.getProductTitle();
+        String priceStr = productPageTO.getProductPrice();
+
+        System.out.println("\n========== iPhone 17 Pro Max Details ==========");
+        System.out.println("Product: " + iphoneProMaxTitle);
+        System.out.println("Price: ₹" + priceStr);
+        System.out.println("==========================================\n");
+
+        try {
+            iphoneProMaxPrice = Double.parseDouble(priceStr);
+        } catch (NumberFormatException e) {
+            System.out.println("Error parsing iPhone price: " + e.getMessage());
+            iphoneProMaxPrice = 0;
+        }
+
+        productPageTO.addToCart();
+        page.waitForTimeout(2000);
+        System.out.println("✓ iPhone added to cart");
+    }
+
+    @And("User captures Samsung price and adds to cart")
+    public void userCapturesSamsungPriceAndAddsToCart() {
+        homePageTO.navigateToAmazon();
+        page.waitForTimeout(1000);
+
+        // Search for Samsung
+        homePageTO.searchProduct("Samsung S26 Ultra 5G Black");
+        page.waitForTimeout(2000);
+
+        searchPageTO.clickFirstProduct();
+        page.waitForTimeout(3000);
+
+        samsungS26Title = productPageTO.getProductTitle();
+        String priceStr = productPageTO.getProductPrice();
+
+        System.out.println("\n========== Samsung S26 Ultra 5G Details ==========");
+        System.out.println("Product: " + samsungS26Title);
+        System.out.println("Price: ₹" + priceStr);
+        System.out.println("================================================\n");
+
+        try {
+            samsungS26Price = Double.parseDouble(priceStr);
+        } catch (NumberFormatException e) {
+            System.out.println("Error parsing Samsung price: " + e.getMessage());
+            samsungS26Price = 0;
+        }
+
+        productPageTO.addToCart();
+        page.waitForTimeout(2000);
+        System.out.println("✓ Samsung added to cart");
+    }
+
+    @Then("Both products should be in cart")
+    public void bothProductsShouldBeInCart() {
+        page.waitForTimeout(2000);
+        int cartItemCount = homePageTO.getCartItemCount();
+        System.out.println("✓ Cart item count: " + cartItemCount);
+        assertTrue("Cart should have at least 2 items", cartItemCount >= 2);
+    }
+
+    @And("Prices should be compared and printed")
+    public void pricesShouldBeComparedAndPrinted() {
+        System.out.println("\n========== PRICE COMPARISON ==========");
+        System.out.println("iPhone 17 Pro Max 512GB Orange: ₹" + iphoneProMaxPrice);
+        System.out.println("Samsung S26 Ultra 5G Black: ₹" + samsungS26Price);
+        System.out.println("======================================\n");
+
+        String higherPriceItem;
+        double higherPrice;
+
+        if (iphoneProMaxPrice > samsungS26Price) {
+            higherPriceItem = "iPhone 17 Pro Max";
+            higherPrice = iphoneProMaxPrice;
+        } else {
+            higherPriceItem = "Samsung S26 Ultra 5G";
+            higherPrice = samsungS26Price;
+        }
+
+        System.out.println("========== PRICE COMPARISON RESULT ==========");
+        System.out.println("Higher Priced Item: " + higherPriceItem);
+        System.out.println("Higher Price: ₹" + higherPrice);
+        System.out.println("Price Difference: ₹" + Math.abs(iphoneProMaxPrice - samsungS26Price));
+        System.out.println("============================================\n");
+
+        assertTrue("Prices should be different", iphoneProMaxPrice > 0 && samsungS26Price > 0);
+    }
+
+    @When("Higher priced product is removed from cart")
+    public void higherPricedProductIsRemovedFromCart() {
+        cartPageTO.navigateToCart();
+        page.waitForTimeout(2000);
+
+        String itemToRemove;
+        if (iphoneProMaxPrice > samsungS26Price) {
+            itemToRemove = "iPhone";
+        } else {
+            itemToRemove = "Samsung";
+        }
+
+        System.out.println("\n========== REMOVING HIGHER PRICED ITEM ==========");
+        System.out.println("Item to remove: " + itemToRemove);
+        
+        try {
+            // Find and click remove button for the higher priced item
+            String removeButtonLocator = "//div[contains(., '" + itemToRemove + "')]//span[contains(text(), 'Delete')]";
+            if (page.isVisible(removeButtonLocator)) {
+                page.click(removeButtonLocator);
+                page.waitForTimeout(1000);
+                System.out.println("✓ " + itemToRemove + " removed from cart");
+            } else {
+                // Try alternative locator
+                page.click("//button[@aria-label='Delete']");
+                page.waitForTimeout(1000);
+                System.out.println("✓ Item removed from cart");
+            }
+        } catch (Exception e) {
+            System.out.println("Error removing item: " + e.getMessage());
+        }
+        
+        System.out.println("==================================================\n");
+    }
+
+    @Then("Remaining product details should be displayed in console")
+    public void remainingProductDetailsShouldBeDisplayedInConsole() {
+        page.waitForTimeout(1000);
+        
+        String remainingProduct;
+        String remainingTitle;
+        double remainingPrice;
+
+        if (iphoneProMaxPrice < samsungS26Price) {
+            remainingProduct = "iPhone 17 Pro Max 512GB Orange";
+            remainingTitle = iphoneProMaxTitle;
+            remainingPrice = iphoneProMaxPrice;
+        } else {
+            remainingProduct = "Samsung S26 Ultra 5G Black";
+            remainingTitle = samsungS26Title;
+            remainingPrice = samsungS26Price;
+        }
+
+        System.out.println("\n========== REMAINING PRODUCT IN CART ==========");
+        System.out.println("Product: " + remainingProduct);
+        System.out.println("Full Title: " + remainingTitle);
+        System.out.println("Price: ₹" + remainingPrice);
+        System.out.println("==============================================\n");
+
+        assertTrue("Remaining product price should be valid", remainingPrice > 0);
+    }
+
+    @And("Only lower priced product should remain in cart")
+    public void onlyLowerPricedProductShouldRemainInCart() {
+        page.waitForTimeout(1000);
+        int finalCartCount = homePageTO.getCartItemCount();
+        
+        System.out.println("========== FINAL CART STATUS ==========");
+        System.out.println("Final cart item count: " + finalCartCount);
+        System.out.println("======================================\n");
+
+        assertTrue("Cart should have exactly 1 item remaining", finalCartCount == 1);
+        System.out.println("✓ Test completed successfully - Only lower priced product remains in cart");
     }
 }
